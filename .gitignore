@@ -30,6 +30,12 @@ Homestead.yaml
 /.codex
 .phpactor.json
 
+# --- Hulpbestanden voor Laravel Boost (alleen lokaal) ---
+# Opnieuw aanmaken na een clone: php artisan boost:install
+/.mcp.json
+/boost.json
+/AGENTS.md
+
 # --- Snapshot-tool ---
 /tools/node_modules
 npm-debug.log
