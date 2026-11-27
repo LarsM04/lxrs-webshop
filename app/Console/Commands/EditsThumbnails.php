@@ -28,7 +28,7 @@ class EditsThumbnails extends Command
             mkdir($map, 0755, true);
         }
 
-        $indexPad = $map . '/index.json';
+        $indexPad = $map.'/index.json';
         $index = file_exists($indexPad)
             ? json_decode(file_get_contents($indexPad), true) ?: []
             : [];
@@ -42,10 +42,11 @@ class EditsThumbnails extends Command
         }
 
         foreach ($edits as $edit) {
-            $bestand = $map . '/' . $edit->id . '.jpg';
+            $bestand = $map.'/'.$edit->id.'.jpg';
 
             if (! $this->option('force') && file_exists($bestand) && isset($index[$edit->id])) {
                 $this->line("  = {$edit->id} staat er al");
+
                 continue;
             }
 
@@ -69,13 +70,13 @@ class EditsThumbnails extends Command
                 $kb = round(filesize($bestand) / 1024);
                 $this->info("    opgeslagen ({$kb} KB)");
             } catch (\Throwable $e) {
-                $this->error("    mislukt: " . $e->getMessage());
+                $this->error('    mislukt: '.$e->getMessage());
             }
         }
 
         file_put_contents($indexPad, json_encode($index, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         $this->newLine();
-        $this->info(count($index) . ' edits in ' . str_replace(base_path() . DIRECTORY_SEPARATOR, '', $indexPad));
+        $this->info(count($index).' edits in '.str_replace(base_path().DIRECTORY_SEPARATOR, '', $indexPad));
 
         return self::SUCCESS;
     }

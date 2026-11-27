@@ -54,11 +54,11 @@ class Edits
                 // Label hoort bij het account, niet bij de volgorde. Anders
                 // krijgt de tweede F1-edit op rij het label 'Film'.
                 $edit['label'] = $labels[$edit['account']] ?? null;
-                $edit['embed'] = 'https://www.tiktok.com/embed/v2/' . $edit['id'];
+                $edit['embed'] = 'https://www.tiktok.com/embed/v2/'.$edit['id'];
 
                 // Lokale thumbnail en titel, opgehaald met `php artisan edits:thumbnails`.
                 $meta = static::index()[$edit['id']] ?? null;
-                $bestand = 'images/edits/' . $edit['id'] . '.jpg';
+                $bestand = 'images/edits/'.$edit['id'].'.jpg';
                 $edit['thumb'] = file_exists(public_path($bestand)) ? $bestand : null;
                 $edit['titel'] = $meta['titel'] ?? null;
                 $edit['bijschrift'] = static::bijschrift($meta['titel'] ?? null);
