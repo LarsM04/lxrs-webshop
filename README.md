@@ -75,9 +75,16 @@ docker compose up -d
 | De beheeromgeving | http://localhost:8000/admin |
 | phpMyAdmin (database bekijken) | http://localhost:8080 |
 
-**Inloggen op de beheeromgeving:** je e-mailadres en wachtwoord staan in het bestand
-`.env`, bij `ADMIN_EMAIL` en `ADMIN_PASSWORD`. Wil je een ander wachtwoord, verander het
-daar en voer dit uit:
+**Inloggen op de beheeromgeving:**
+
+1. Ga naar http://localhost:8000/admin.
+2. Je e-mailadres en wachtwoord staan in het bestand `.env` in de projectmap, bij
+   `ADMIN_EMAIL` en `ADMIN_PASSWORD`. Open `.env` in VS Code als je ze kwijt bent.
+3. Ingelogd zie je op elke productpagina een knop *Bewerken in de beheeromgeving*.
+   Handig tijdens de demo.
+
+Wil je een ander wachtwoord, verander het in `.env` en voer dit uit. Je account blijft
+bestaan, alleen de naam en het wachtwoord worden bijgewerkt:
 
 ```powershell
 docker compose exec laravel.test php artisan db:seed --class=AdminSeeder
@@ -134,6 +141,20 @@ docker compose exec -u root laravel.test chmod -R 777 storage bootstrap/cache
 
 **`failed to connect to the docker API`.** Docker Desktop staat nog niet aan. Start het
 en probeer het opnieuw zodra het walvisje stil staat.
+
+**Inloggen op `/admin` lukt niet.** Het account in de database loopt dan niet gelijk met
+`.env`, bijvoorbeeld na een nieuwe database of een ander wachtwoord. Zet het gelijk met:
+
+```powershell
+docker compose exec laravel.test php artisan db:seed --class=AdminSeeder
+```
+
+**Geüploade afbeeldingen zijn niet te zien.** De koppeling van `public/storage` naar
+`storage/app/public` ontbreekt. Maak hem opnieuw:
+
+```powershell
+docker compose exec laravel.test php artisan storage:link
+```
 
 </details>
 
