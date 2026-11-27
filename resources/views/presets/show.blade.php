@@ -50,6 +50,14 @@
                         Winkelwagen en directe download volgen binnenkort.
                     </p>
 
+                    {{-- Alleen de beheerder kan inloggen, dus @auth is genoeg. --}}
+                    @auth
+                        <a class="knop knop--rand knop--breed" style="margin-top:16px"
+                           href="{{ route('admin.presets.edit', $preset) }}">
+                            Bewerken in de beheeromgeving
+                        </a>
+                    @endauth
+
                     <dl class="specs">
                         <div>
                             <dt>Categorie</dt>

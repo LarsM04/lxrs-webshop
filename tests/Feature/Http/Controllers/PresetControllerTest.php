@@ -4,6 +4,7 @@ namespace Tests\Feature\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Preset;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -118,6 +119,25 @@ class PresetControllerTest extends TestCase
 
         $this->get(route('presets.show', 'vol'))
             ->assertSeeInOrder(['Werkt met', 'After Effects 2022', 'Bestandsgrootte', '40 KB']);
+    }
+
+    public function test_detail_page_shows_an_edit_link_to_a_logged_in_admin(): void
+    {
+        $preset = Preset::factory()->create(['slug' => 'midnight-cc']);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('presets.show', 'midnight-cc'))
+            ->assertSee(route('admin.presets.edit', $preset))
+            ->assertSee('Bewerken in de beheeromgeving');
+    }
+
+    public function test_detail_page_hides_the_edit_link_from_guests(): void
+    {
+        Preset::factory()->create(['slug' => 'midnight-cc']);
+
+        $this->get(route('presets.show', 'midnight-cc'))
+            ->assertOk()
+            ->assertDontSee('Bewerken in de beheeromgeving');
     }
 
     public function test_detail_page_returns_404_for_an_unknown_slug(): void
