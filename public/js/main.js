@@ -144,4 +144,19 @@
 
   kaartenBinnenlaten();
   document.addEventListener('lxrs:pagina', kaartenBinnenlaten);
+
+  /* ------------------------------------------------------------------
+     Voorbeeldclip op de productpagina: vanzelf afspelen, maar niet bij
+     prefers-reduced-motion. Dan blijft hij staan tot je op play drukt.
+     ------------------------------------------------------------------ */
+  const clipsAfspelen = (naWissel) => {
+    document.querySelectorAll('[data-preview-video]').forEach((clip) => {
+      // Een video uit een ingewisselde pagina laadt de browser niet vanzelf.
+      if (naWissel) clip.load();
+      if (!minderBeweging.matches) clip.play().catch(() => {}); // mag weigeren; dan staat play er gewoon
+    });
+  };
+
+  clipsAfspelen(false);
+  document.addEventListener('lxrs:pagina', () => clipsAfspelen(true));
 })();

@@ -19,7 +19,8 @@ use Illuminate\Support\Str;
  * - een lege slug wordt gemaakt van de naam, ook bij bewerken
  *
  * Daarnaast kan het formulier een afbeelding uploaden en instellen hoe die
- * in het kader staat (positie, zoom, hele afbeelding tonen); dat kan de API niet.
+ * in het kader staat (positie, zoom, hele afbeelding tonen), en een korte
+ * video uploaden; dat kan de API niet.
  *
  * Wie dit mag, regelt de auth-middleware in routes/web.php.
  */
@@ -27,6 +28,9 @@ class PresetFormRequest extends PresetRequest
 {
     /** Maximale grootte van een afbeelding, in kilobytes (2 MB). */
     public const MAX_AFBEELDING_KB = 2048;
+
+    /** Maximale grootte van een video, in kilobytes (20 MB). */
+    public const MAX_VIDEO_KB = 20480;
 
     /** Hoe ver je mag inzoomen, in procenten (300 = drie keer zo groot). */
     public const MAX_ZOOM = 300;
@@ -46,6 +50,8 @@ class PresetFormRequest extends PresetRequest
             'afbeelding_y' => ['integer', 'between:0,100'],
             'afbeelding_zoom' => ['integer', 'between:100,'.self::MAX_ZOOM],
             'afbeelding_passend' => ['boolean'],
+            'video' => ['nullable', 'file', 'mimes:mp4,webm', 'max:'.self::MAX_VIDEO_KB],
+            'video_weghalen' => ['boolean'],
         ];
     }
 
@@ -63,6 +69,7 @@ class PresetFormRequest extends PresetRequest
             'is_featured' => $this->boolean('is_featured'),
             'afbeelding_weghalen' => $this->boolean('afbeelding_weghalen'),
             'afbeelding_passend' => $this->boolean('afbeelding_passend'),
+            'video_weghalen' => $this->boolean('video_weghalen'),
         ]);
 
         if (blank($this->input('slug')) && filled($this->input('name'))) {

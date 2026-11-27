@@ -92,35 +92,48 @@ class PresetController extends Controller
      */
     public function destroy(Preset $preset): RedirectResponse
     {
-        $preset->delete(); // de afbeelding ruimt het model zelf op, zie Preset::booted()
+        $preset->delete(); // afbeelding en video ruimt het model zelf op, zie Preset::booted()
 
         return to_route('admin.presets.index')->with('status', 'Preset verwijderd');
     }
 
     /**
-     * Slaat de velden op, en de afbeelding als die er is.
+     * Welk formulierveld in welke kolom wordt opgeslagen.
      *
-     * Een nieuwe afbeelding komt in storage/app/public/presets/ met een
+     * @var array<string, string>
+     */
+    private const BESTANDEN = ['afbeelding' => 'image_path', 'video' => 'video_path'];
+
+    /**
+     * Slaat de velden op, en de afbeelding en video als die er zijn.
+     *
+     * Een nieuw bestand komt in storage/app/public/presets/ met een
      * willekeurige naam, zodat twee uploads met dezelfde bestandsnaam elkaar
-     * niet overschrijven. Wordt een afbeelding vervangen of weggehaald, dan
-     * gaat het oude bestand pas weg als de preset goed is opgeslagen.
+     * niet overschrijven. Wordt een bestand vervangen of weggehaald, dan
+     * gaat het oude pas weg als de preset goed is opgeslagen.
      */
     private function opslaan(PresetFormRequest $request, Preset $preset): void
     {
-        $preset->fill($request->safe()->except(['afbeelding', 'afbeelding_weghalen']));
+        $preset->fill($request->safe()->except(['afbeelding', 'afbeelding_weghalen', 'video', 'video_weghalen']));
 
-        $oudeAfbeelding = $preset->image_path;
+        $oudeBestanden = [];
 
-        if ($request->hasFile('afbeelding')) {
-            $preset->image_path = $request->file('afbeelding')->store('presets', 'public');
-        } elseif ($request->boolean('afbeelding_weghalen')) {
-            $preset->image_path = null;
+        foreach (self::BESTANDEN as $veld => $kolom) {
+            $oudeBestanden[$kolom] = $preset->{$kolom};
+
+            if ($request->hasFile($veld)) {
+                $preset->{$kolom} = $request->file($veld)->store('presets', 'public');
+            } elseif ($request->boolean("{$veld}_weghalen")) {
+                $preset->{$kolom} = null;
+            }
         }
 
         $preset->save();
 
-        if ($oudeAfbeelding && $oudeAfbeelding !== $preset->image_path) {
-            Storage::disk('public')->delete($oudeAfbeelding);
+        foreach ($oudeBestanden as $kolom => $oud) {
+            if ($oud && $oud !== $preset->{$kolom}) {
+                Storage::disk('public')->delete($oud);
+            }
         }
     }
 }

@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Storage;
 #[Fillable([
     'category_id', 'name', 'slug', 'soort', 'aantal', 'price', 'tagline', 'description',
     'includes', 'bestandsgrootte', 'ae_version', 'image_path', 'download_path', 'is_featured',
-    'afbeelding_x', 'afbeelding_y', 'afbeelding_zoom', 'afbeelding_passend',
+    'afbeelding_x', 'afbeelding_y', 'afbeelding_zoom', 'afbeelding_passend', 'video_path',
 ])]
 class Preset extends Model
 {
@@ -46,14 +46,16 @@ class Preset extends Model
     ];
 
     /**
-     * Gaat een preset weg, dan ook zijn afbeelding. Dat staat hier en niet in
-     * een controller, zodat het ook gebeurt bij verwijderen via de API.
+     * Gaat een preset weg, dan ook zijn afbeelding en video. Dat staat hier en
+     * niet in een controller, zodat het ook gebeurt bij verwijderen via de API.
      */
     protected static function booted(): void
     {
         static::deleted(function (Preset $preset) {
-            if ($preset->image_path) {
-                Storage::disk('public')->delete($preset->image_path);
+            $bestanden = array_filter([$preset->image_path, $preset->video_path]);
+
+            if ($bestanden) {
+                Storage::disk('public')->delete($bestanden);
             }
         });
     }

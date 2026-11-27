@@ -142,6 +142,31 @@
         @endforeach
     </fieldset>
 
+    <div class="veld veld--breed">
+        <label for="veld-video">Video (voor/na-clip)</label>
+        @if ($preset->video_path)
+            <video class="veld__video" src="{{ asset('storage/' . $preset->video_path) }}"
+                   controls muted playsinline preload="metadata"></video>
+        @endif
+        <input id="veld-video" name="video" type="file" accept=".mp4,.webm,video/mp4,video/webm"
+               aria-describedby="veld-video-hulp @error('video') veld-video-fout @enderror"
+               @error('video') aria-invalid="true" @enderror>
+        <p class="veld__hulp" id="veld-video-hulp">
+            mp4 of webm, maximaal 20 MB. Speelt op de productpagina in plaats van de afbeelding;
+            de afbeelding blijft op de productkaart.
+            @if ($preset->video_path) Kies een nieuwe om de huidige te vervangen. @endif
+        </p>
+        @if ($preset->video_path)
+            <label class="vinkje">
+                <input type="checkbox" name="video_weghalen" value="1" @checked(old('video_weghalen'))>
+                Video weghalen
+            </label>
+        @endif
+        @error('video')
+            <p class="veld__fout" id="veld-video-fout">{{ $message }}</p>
+        @enderror
+    </div>
+
     <x-admin.veld naam="bestandsgrootte" label="Bestandsgrootte" :waarde="$preset->bestandsgrootte"
                   maxlength="20" hulp="Bijvoorbeeld 120 KB. Mag leeg blijven." />
 

@@ -189,6 +189,7 @@ omschrijving                    tagline           korte regel op de kaart
 created_at                      description
 updated_at                      price             DECIMAL(8,2)
                                 image_path
+                                video_path        voor/na-clip op de productpagina
                                 download_path
                                 is_featured       uitgelicht op de homepage
                                 soort             los | pack | bundel

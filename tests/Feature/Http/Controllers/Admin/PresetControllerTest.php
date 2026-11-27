@@ -557,4 +557,89 @@ class PresetControllerTest extends TestCase
 
         Storage::disk('public')->assertMissing($pad);
     }
+
+    /*
+     * Video uploaden: een voor/na-clip die op de productpagina speelt.
+     */
+
+    public function test_an_uploaded_video_plays_on_the_product_page_with_the_image_as_poster(): void
+    {
+        Storage::fake('public');
+
+        $this->alsBeheerder()
+            ->post(route('admin.presets.store'), $this->formulier([
+                'afbeelding' => UploadedFile::fake()->image('preview.jpg'),
+                'video' => UploadedFile::fake()->create('shake.mp4', 500, 'video/mp4'),
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $preset = Preset::sole();
+        Storage::disk('public')->assertExists($preset->video_path);
+
+        $this->get(route('presets.show', $preset->slug))
+            ->assertSee('src="'.asset('storage/'.$preset->video_path).'"', false)
+            ->assertSee('poster="'.asset('storage/'.$preset->image_path).'"', false);
+    }
+
+    public function test_only_mp4_and_webm_videos_are_accepted(): void
+    {
+        Storage::fake('public');
+
+        $this->alsBeheerder()
+            ->post(route('admin.presets.store'), $this->formulier([
+                'video' => UploadedFile::fake()->create('shake.mov', 500, 'video/quicktime'),
+            ]))
+            ->assertSessionHasErrors(['video' => 'Video moet een bestand zijn van het type: mp4, webm.']);
+
+        $this->assertDatabaseCount('presets', 0);
+        $this->assertEmpty(Storage::disk('public')->allFiles());
+    }
+
+    public function test_videos_larger_than_20_mb_are_refused(): void
+    {
+        Storage::fake('public');
+
+        $this->alsBeheerder()
+            ->post(route('admin.presets.store'), $this->formulier([
+                'video' => UploadedFile::fake()->create('lang.mp4', PresetFormRequest::MAX_VIDEO_KB + 1, 'video/mp4'),
+            ]))
+            ->assertSessionHasErrors(['video' => 'Video mag niet groter zijn dan 20480 kilobyte.']);
+    }
+
+    public function test_a_new_video_replaces_the_old_one_and_the_remove_box_clears_it(): void
+    {
+        Storage::fake('public');
+        $oud = UploadedFile::fake()->create('oud.mp4', 100, 'video/mp4')->store('presets', 'public');
+        $preset = Preset::factory()->create(['slug' => 'shake-01', 'video_path' => $oud]);
+
+        $this->alsBeheerder()->put(route('admin.presets.update', $preset), $this->formulier([
+            'slug' => 'shake-01',
+            'video' => UploadedFile::fake()->create('nieuw.webm', 100, 'video/webm'),
+        ]));
+
+        $nieuw = $preset->fresh()->video_path;
+        Storage::disk('public')->assertMissing($oud);
+        Storage::disk('public')->assertExists($nieuw);
+
+        $this->get(route('admin.presets.edit', $preset))->assertSee('Video weghalen');
+
+        $this->put(route('admin.presets.update', $preset), $this->formulier([
+            'slug' => 'shake-01',
+            'video_weghalen' => '1',
+        ]));
+
+        $this->assertNull($preset->fresh()->video_path);
+        Storage::disk('public')->assertMissing($nieuw);
+    }
+
+    public function test_deleting_a_preset_also_deletes_its_video(): void
+    {
+        Storage::fake('public');
+        $pad = UploadedFile::fake()->create('weg.mp4', 100, 'video/mp4')->store('presets', 'public');
+        $preset = Preset::factory()->create(['video_path' => $pad]);
+
+        $this->alsBeheerder()->delete(route('admin.presets.destroy', $preset));
+
+        Storage::disk('public')->assertMissing($pad);
+    }
 }

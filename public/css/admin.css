@@ -204,6 +204,15 @@
 }
 .beeld-instellen__voorbeeld.is-slepen { cursor: grabbing; }
 
+.veld__video {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  border: 1px solid var(--lijn-sterk);
+  border-radius: var(--r-groot);
+  background: #000;
+}
+
 .beeld-instellen__knoppen {
   display: grid;
   gap: 12px 24px;
