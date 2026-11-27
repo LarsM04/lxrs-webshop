@@ -152,8 +152,7 @@
                aria-describedby="veld-video-hulp @error('video') veld-video-fout @enderror"
                @error('video') aria-invalid="true" @enderror>
         <p class="veld__hulp" id="veld-video-hulp">
-            mp4 of webm, maximaal 20 MB. Speelt op de productpagina in plaats van de afbeelding;
-            de afbeelding blijft op de productkaart.
+            mp4 of webm, maximaal 20 MB. Staat op de productpagina onder de afbeelding, bij Preview.
             @if ($preset->video_path) Kies een nieuwe om de huidige te vervangen. @endif
         </p>
         @if ($preset->video_path)

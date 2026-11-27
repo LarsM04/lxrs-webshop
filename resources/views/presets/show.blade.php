@@ -20,14 +20,7 @@
 
                 {{-- Beeld --}}
                 <div class="detail__beeld">
-                    {{-- Zonder geluid, zodat de browser hem mag afspelen; main.js start hem,
-                         behalve bij minder beweging. Met controls kun je altijd pauzeren. --}}
-                    @if ($preset->video_path)
-                        <video class="detail__video" src="{{ asset('storage/' . $preset->video_path) }}"
-                               @if ($preset->image_path) poster="{{ asset('storage/' . $preset->image_path) }}" @endif
-                               muted loop playsinline controls preload="metadata" data-preview-video
-                               aria-label="Voorbeeldclip van de preset {{ $preset->name }}"></video>
-                    @elseif ($preset->image_path)
+                    @if ($preset->image_path)
                         <x-preset-afbeelding :preset="$preset" :alt="'Voorbeeld van de preset ' . $preset->name"
                                              width="900" height="562" />
                     @else
@@ -92,6 +85,17 @@
 
                 {{-- Uitleg --}}
                 <div class="detail__tekst">
+                    @if ($preset->video_path)
+                        <div class="blok">
+                            <h2 class="kop-klein">Preview</h2>
+                            {{-- Zonder geluid, zodat de browser hem mag afspelen; main.js start hem,
+                                 behalve bij minder beweging. Met controls kun je altijd pauzeren. --}}
+                            <video class="detail__video" src="{{ asset('storage/' . $preset->video_path) }}"
+                                   muted loop playsinline controls preload="metadata" data-preview-video
+                                   aria-label="Voorbeeldclip van {{ $preset->name }}"></video>
+                        </div>
+                    @endif
+
                     <div class="blok">
                         <h2 class="kop-klein">
                             @switch ($preset->soort)

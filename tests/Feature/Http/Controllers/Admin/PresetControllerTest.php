@@ -562,7 +562,7 @@ class PresetControllerTest extends TestCase
      * Video uploaden: een voor/na-clip die op de productpagina speelt.
      */
 
-    public function test_an_uploaded_video_plays_on_the_product_page_with_the_image_as_poster(): void
+    public function test_an_uploaded_video_shows_as_preview_below_the_image(): void
     {
         Storage::fake('public');
 
@@ -577,8 +577,20 @@ class PresetControllerTest extends TestCase
         Storage::disk('public')->assertExists($preset->video_path);
 
         $this->get(route('presets.show', $preset->slug))
-            ->assertSee('src="'.asset('storage/'.$preset->video_path).'"', false)
-            ->assertSee('poster="'.asset('storage/'.$preset->image_path).'"', false);
+            ->assertSeeInOrder([
+                'src="'.asset('storage/'.$preset->image_path).'"',
+                'Preview',
+                'src="'.asset('storage/'.$preset->video_path).'"',
+            ], false);
+    }
+
+    public function test_product_page_has_no_preview_block_without_a_video(): void
+    {
+        $preset = Preset::factory()->create();
+
+        $this->get(route('presets.show', $preset->slug))
+            ->assertOk()
+            ->assertDontSee('data-preview-video', false);
     }
 
     public function test_only_mp4_and_webm_videos_are_accepted(): void
